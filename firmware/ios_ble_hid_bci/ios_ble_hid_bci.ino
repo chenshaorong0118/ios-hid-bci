@@ -1,7 +1,6 @@
 // Copyright (C) 2026 chenshaorong0118
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Part of the iHIDCore family — Open-source HID capabilities for Apple devices.
-// Commercial licensing available separately — see README.md and LICENSE.
 //
 // Standalone ESP32-S3 BLE HID Brain-Computer Interface (BCI, Usage Page 0x60)
 // Uses Apple's official 107-byte BCI HID Report Descriptor with full bidirectional
