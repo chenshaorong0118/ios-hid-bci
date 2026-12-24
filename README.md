@@ -1,4 +1,4 @@
-# ios-ble-hid-bci
+# ios-hid-bci
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
@@ -90,7 +90,7 @@ arduino-cli upload  -b "$FQBN" -p <PORT> firmware/ios_ble_hid_bci
 
 ## Honest Scope & Known Limitations
 - **Not a full Accessibility Tree**: `BCIOutputScanInfoReport` provides `selectedItem`, `numberOfItems`, `seed`, `itemControlType`, and latency — it does **not** expose element text labels or screen coordinates. Software keyboard keys are zeroed out by iOS for privacy.
-- **Best suited for**: Real-time UI state-change detection (`seed` / `num`), BCI hardware prototyping without MFi, and research into accessibility-native assistive interfaces. For general coordinate tapping without onscreen scanning overlays, see [`ios-ble-hid-multitouch`](https://github.com/chenshaorong0118/ios-ble-hid-multitouch).
+- **Best suited for**: Real-time UI state-change detection (`seed` / `num`), BCI hardware prototyping without MFi, and research into accessibility-native assistive interfaces. For general coordinate tapping without onscreen scanning overlays, see [`ios-hid-multitouch`](https://github.com/chenshaorong0118/ios-hid-multitouch).
 - **Hardware identifiers & certification**: Uses the `pid.codes` test-only PnP ID (`0x1209:0x0001`) strictly for prototyping. Commercial hardware must obtain its own VID/PID and complete Bluetooth SIG Qualification and applicable regulatory certifications.
 
 ---
@@ -99,12 +99,12 @@ arduino-cli upload  -b "$FQBN" -p <PORT> firmware/ios_ble_hid_bci
 
 | Repository | Capability | HID Usage Page / Transport | Status |
 | :--- | :--- | :--- | :--- |
-| **[ios-ble-hid-bci](https://github.com/chenshaorong0118/ios-ble-hid-bci)** | Bidirectional Apple BCI UI scan feedback & index selection | `0x60` BCI (BLE / USB-compatible) | Available |
-| **[ios-ble-hid-multitouch](https://github.com/chenshaorong0118/ios-ble-hid-multitouch)** | 5-finger absolute multi-touch & 4-orientation mapping | `0x0D` Digitizer + `0x0C` Consumer (BLE / USB-compatible) | Available |
-| **[ios-ble-hid-unicode](https://github.com/chenshaorong0118/ios-ble-hid-unicode)** | Direct UTF-16LE Unicode & Emoji input (~184 chars/s) | `0x10` Unicode (BLE / USB-compatible) | Available |
+| **[ios-hid-bci](https://github.com/chenshaorong0118/ios-hid-bci)** | Bidirectional Apple BCI UI scan feedback & index selection | `0x60` BCI (BLE / USB-compatible) | Available |
+| **[ios-hid-multitouch](https://github.com/chenshaorong0118/ios-hid-multitouch)** | Absolute multi-touch, four orientations | BLE (5/12 contacts) · USB HID (5 contacts, experimental) | Available |
+| **[ios-hid-unicode](https://github.com/chenshaorong0118/ios-hid-unicode)** | Direct UTF-16LE Unicode & Emoji input (~184 chars/s) | `0x10` Unicode (BLE / USB-compatible) | Available |
 | **[ios-ble-ancs](https://github.com/chenshaorong0118/ios-ble-ancs)** | ANCS notification/OTP/call client + HID `0x10` coexistence | BLE ANCS + `0x10` Unicode | Available |
 | `ios-ble-hid-braille` | VoiceOver Braille display feedback *(research)* | `0x41` Braille | Planned |
-| **[ios-ble-hid-telephony](https://github.com/chenshaorong0118/ios-ble-hid-telephony)** | Telephony & Consumer system control matrix | `0x0B` Telephony + `0x0C` Consumer (BLE / USB-compatible) | Available |
+| **[ios-hid-telephony](https://github.com/chenshaorong0118/ios-hid-telephony)** | Telephony & Consumer system control matrix | `0x0B` Telephony + `0x0C` Consumer (BLE / USB-compatible) | Available |
 
 ---
 
