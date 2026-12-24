@@ -2,6 +2,8 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
+**[USB 有线版](#usb-有线版)** · [独立固件](firmware/ios_usb_hid_bci/ios_usb_hid_bci.ino) 使用原生 USB HID 和独立 UART0。以下真机数据来自 BLE 测试，USB 版待真机验证。
+
 > **隶属于 `iHIDCore` 技术体系** — *Open-source HID capabilities for Apple devices.*
 
 **基于普通 ESP32-S3 与标准 BLE HID（`Usage Page 0x60`）实现苹果脑机接口（BCI）双向 HID 协议 —— 免 MFi、免越狱，0–4 ms 实时接收 iPhone 回传的 UI 扫描状态（`selectedItem`、`numberOfItems`、`seed`、`itemControlType`），支持按编号直选 UI 控件以及 1D/2D/3D 指针控制。**
@@ -61,7 +63,23 @@ sequenceDiagram
 
 ---
 
+## USB 有线版
+
+使用 ESP32-S3 和 Arduino ESP32 3.3.12。选择 USB-OTG（TinyUSB），关闭 CDC On Boot。先在电脑上编译、刷写，再把板子的原生 USB 口通过数据线接到作为主机的目标设备。视接口需要使用主机转接器。电脑通过板载 USB 转串口桥或独立 3.3 V UART 模块发命令（UART0，115200 8N1，TX/RX 交叉，共地，外接模块 VCC 留空）。先核对板子原理图，避免双路供电倒灌。无需 BLE 配对。
+
+```sh
+arduino-cli compile -b esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=default,FlashSize=4M,PSRAM=disabled,PartitionScheme=huge_app firmware/ios_usb_hid_bci
+```
+
+每行最多 255 字节，以 CR 或 LF 结束。先发 `s` 确认 `usb=1 pending=0`，每次等回复再发下一条。`OK` 只表示 USB 报告发送成功。释放失败时固件只重试释放，在此期间拒绝新命令。
+
+`q 0 85` 发送信号质量（ID 1，按钮 0–255，百分比 0–100），`b 0` 点击编号 0–31 的按钮（ID 2），`p1 5` 或 `p 5 -2` 发送 −127…127 的相对位移（ID 3），`i 1` 发送 0–255 的项目编号（ID 4）。配置切换控制后，在串口观察 6 字节 `OUT ID4` 扫描反馈，包括选中项、项目数、种子、控件类型和两个延迟字节。队列容量 16，溢出计入 `scanDropped`。保留 BLE 参考描述符的输出标志，USB 主机是否回传、字段含义和延迟仍待验证。
+
+离线协议测试（仓库根目录）: `c++ -std=c++17 tools/test-usb.cpp -o test-usb && ./test-usb`.
+
 ## 快速复现（ESP32-S3）
+
+以下步骤仅适用于 BLE 固件。
 
 ### 环境要求
 - ESP32-S3 开发板（实测：ESP32-S3-PICO-1，8 MB Flash / 8 MB OPI PSRAM）
@@ -99,12 +117,12 @@ arduino-cli upload  -b "$FQBN" -p <PORT> firmware/ios_ble_hid_bci
 
 | 仓库 | 核心能力 | HID Usage Page / 传输 | 状态 |
 | :--- | :--- | :--- | :--- |
-| **[ios-hid-bci](https://github.com/chenshaorong0118/ios-hid-bci)** | 苹果脑机接口双向 UI 扫描反馈与编号选控 | `0x60` BCI（BLE / 兼容 USB） | 已发布 |
+| **[ios-hid-bci](https://github.com/chenshaorong0118/ios-hid-bci)** | 苹果脑机接口双向 UI 扫描反馈与编号选控 | `0x60` BCI（BLE / 实验版 USB HID） | 已发布 |
 | **[ios-hid-multitouch](https://github.com/chenshaorong0118/ios-hid-multitouch)** | 绝对多点触控与四方向映射 | BLE（5/12 指）· USB HID（实验版 5 指） | 已发布 |
-| **[ios-hid-unicode](https://github.com/chenshaorong0118/ios-hid-unicode)** | 原生 UTF-16LE Unicode & Emoji 输入（~184 字/秒） | `0x10` Unicode（BLE / 兼容 USB） | 已发布 |
+| **[ios-hid-unicode](https://github.com/chenshaorong0118/ios-hid-unicode)** | 原生 UTF-16LE Unicode & Emoji 输入（~184 字/秒） | `0x10` Unicode（BLE / 实验版 USB HID） | 已发布 |
 | **[ios-ble-ancs](https://github.com/chenshaorong0118/ios-ble-ancs)** | ANCS 通知/验证码/来电客户端 + HID `0x10` 共存 | BLE ANCS + `0x10` Unicode | 已发布 |
 | `ios-ble-hid-braille` | VoiceOver 盲文显示器输出解析 *(规划中)* | `0x41` Braille | 规划中 |
-| **[ios-hid-telephony](https://github.com/chenshaorong0118/ios-hid-telephony)** | 电话与 Consumer 系统快捷键实测矩阵 | `0x0B` Telephony + `0x0C` Consumer（BLE / 兼容 USB） | 已发布 |
+| **[ios-hid-telephony](https://github.com/chenshaorong0118/ios-hid-telephony)** | 电话与 Consumer 系统快捷键实测矩阵 | `0x0B` Telephony + `0x0C` Consumer（BLE / 实验版 USB HID） | 已发布 |
 
 ---
 

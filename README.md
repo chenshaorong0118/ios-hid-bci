@@ -2,6 +2,8 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
+**[Wired USB HID](#wired-usb-hid)** · [Standalone sketch](firmware/ios_usb_hid_bci/ios_usb_hid_bci.ino) with separate UART0 control. Device results below are for BLE. USB device testing is pending.
+
 > **Part of `iHIDCore`** — *Open-source HID capabilities for Apple devices.*
 
 **Bidirectional Apple Brain-Computer Interface (BCI) HID (`Usage Page 0x60`) on an off-the-shelf ESP32-S3 over standard BLE HID — zero MFi required, zero jailbreak, 0–4 ms host-to-device UI scan state feedback (`selectedItem`, `numberOfItems`, `seed`, `itemControlType`), direct index-based UI item selection, and 1D/2D/3D pointer control.**
@@ -61,7 +63,23 @@ sequenceDiagram
 
 ---
 
+## Wired USB HID
+
+Use ESP32-S3 with Arduino ESP32 3.3.12, USB-OTG (TinyUSB) and CDC On Boot disabled. Flash from the computer first. Connect native USB to the target acting as USB host using a data cable and host adapter if needed. Send commands via the onboard UART bridge or a separate 3.3 V UART adapter (UART0, 115200 8N1, cross TX/RX, common ground, leave external adapter VCC disconnected). Check the board schematic to avoid backfeeding power. No BLE pairing.
+
+```sh
+arduino-cli compile -b esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=default,FlashSize=4M,PSRAM=disabled,PartitionScheme=huge_app firmware/ios_usb_hid_bci
+```
+
+Send one line at a time (up to 255 bytes, CR or LF) and wait for a reply. Send `s` first and check `usb=1 pending=0`. `OK` confirms report delivery only. A failed release blocks new commands and only the release is retried.
+
+`q 0 85` sends signal quality (ID 1, button 0–255, percent 0–100). `b 0` clicks a zero-based button 0–31 (ID 2). `p1 5` or `p 5 -2` sends relative axes in −127…127 (ID 3). `i 1` sends an item index 0–255 (ID 4). With Switch Control configured, watch UART for six-byte `OUT ID4` scan feedback (selection, item count, seed, control type and two latency bytes). The 16-entry queue counts overflow in `scanDropped`. The descriptor reproduces the BLE output flags. Host support, field interpretation and timing over USB still need verification.
+
+Offline protocol test from the repository root: `c++ -std=c++17 tools/test-usb.cpp -o test-usb && ./test-usb`.
+
 ## Quick Start (ESP32-S3)
+
+The steps below apply to the BLE sketch.
 
 ### Requirements
 - ESP32-S3 board (tested on ESP32-S3-PICO-1, 8 MB Flash / 8 MB OPI PSRAM)
@@ -99,12 +117,12 @@ arduino-cli upload  -b "$FQBN" -p <PORT> firmware/ios_ble_hid_bci
 
 | Repository | Capability | HID Usage Page / Transport | Status |
 | :--- | :--- | :--- | :--- |
-| **[ios-hid-bci](https://github.com/chenshaorong0118/ios-hid-bci)** | Bidirectional Apple BCI UI scan feedback & index selection | `0x60` BCI (BLE / USB-compatible) | Available |
+| **[ios-hid-bci](https://github.com/chenshaorong0118/ios-hid-bci)** | Bidirectional Apple BCI UI scan feedback & index selection | `0x60` BCI (BLE / experimental USB HID) | Available |
 | **[ios-hid-multitouch](https://github.com/chenshaorong0118/ios-hid-multitouch)** | Absolute multi-touch, four orientations | BLE (5/12 contacts) · USB HID (5 contacts, experimental) | Available |
-| **[ios-hid-unicode](https://github.com/chenshaorong0118/ios-hid-unicode)** | Direct UTF-16LE Unicode & Emoji input (~184 chars/s) | `0x10` Unicode (BLE / USB-compatible) | Available |
+| **[ios-hid-unicode](https://github.com/chenshaorong0118/ios-hid-unicode)** | Direct UTF-16LE Unicode & Emoji input (~184 chars/s) | `0x10` Unicode (BLE / experimental USB HID) | Available |
 | **[ios-ble-ancs](https://github.com/chenshaorong0118/ios-ble-ancs)** | ANCS notification/OTP/call client + HID `0x10` coexistence | BLE ANCS + `0x10` Unicode | Available |
 | `ios-ble-hid-braille` | VoiceOver Braille display feedback *(research)* | `0x41` Braille | Planned |
-| **[ios-hid-telephony](https://github.com/chenshaorong0118/ios-hid-telephony)** | Telephony & Consumer system control matrix | `0x0B` Telephony + `0x0C` Consumer (BLE / USB-compatible) | Available |
+| **[ios-hid-telephony](https://github.com/chenshaorong0118/ios-hid-telephony)** | Telephony & Consumer system control matrix | `0x0B` Telephony + `0x0C` Consumer (BLE / experimental USB HID) | Available |
 
 ---
 
